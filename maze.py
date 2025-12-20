@@ -4,12 +4,15 @@ S..#
 ...E
 """
 
+
 maze = [
-    ["S", ".", ".", "#"],
-    [".", "#", "#", "."],
-    [".", ".", ".", "."],
-    [".", ".", ".", "E"],
+[2, 0, 0],
+[0, 1, 1],
+[0, 0, 3],
 ]
+# Asegúrate de que todas las filas tengan 28 elementos y que haya 24 filas en total.
+
+
 
 def print_maze(maze):
     for i in maze:
@@ -21,32 +24,33 @@ def print_maze(maze):
 def get_winning_position(maze):
 
     for row in range(len(maze)):
-        for column in range(len(maze)):
-            if maze[row][column] == "E":
+        for column in range(len(maze[0])):
+            if maze[row][column] == 3:
                 return (row, column)
             
 def get_current(maze):
     for row in range(len(maze)):
-        for column in range(len(maze)):
-            if maze[row][column] == "S":
+        for column in range(len(maze[0])):
+            if maze[row][column] == 2:
                 return (row, column)
 
-def get_neighbors(maze, position):
+
+def get_neighbors(maze, position) -> set:
     x_size = len(maze[0])
     y_size = len(maze)
-    neighbors = []
+    neighbors = list()
     row, column = position
 
     for dy in range(-1, 2):
         for dx in range(-1, 2):
-            if dx == 0 and dy == 0:
+            if (dx == 0 and dy == 0)or (dx == dy):
                 continue
 
             ny = row + dy
             nx = column + dx
 
             if nx >= 0 and nx < x_size and ny >= 0 and ny < y_size:
-                if not maze[ny][nx] == "#":
+                if not maze[ny][nx] == 1:
                     neighbors.append((ny, nx))
     return neighbors
 
@@ -67,7 +71,7 @@ def get_best_neighbor(maze, position):
             nx = column + dx
 
             if nx >= 0 and nx < x_size and ny >= 0 and ny < y_size:
-                if not maze[ny][nx] == "#":
+                if not maze[ny][nx] == 1:
                     diff = abs(ny - y_goal) + abs(nx - x_goal)
                     neighbors[(ny, nx)] = diff
     sorted_elements = dict(sorted(neighbors.items(), key=lambda x: x[1]))
@@ -76,29 +80,119 @@ def get_best_neighbor(maze, position):
 
 
 
-def backtracking(maze, goal, current=None, visited=[get_current(maze)]):
+def algorithm(maze):
+    
+    states = list()
+    def backtracking(maze, goal=None, current=None, visited=None, states=None, parent=None):
+        if states is None:
+            states = []
+        if visited is None:
+            visited = [get_current(maze)]
+        if goal is None:
+            goal = get_winning_position(maze)
+        if current is None:
+            current = get_current(maze)
+        y, x = current
+        
+        if parent is None:
+            node = Node(parent=None, position=current)
+        else: 
+            node = Node(parent=parent, position=current)
+        if current == goal:
+            print(node)
+            path = node.get_record()
+            print(f"Path found: {path}")
+            return path
 
-    if current is None:
-        current = get_current(maze)
-    y, x = current
-    if current == goal:
-        return True
+        neighbors = get_neighbors(maze, current)
 
-    neighbors = get_best_neighbor(maze, current)
+        for neighbor in neighbors:
+            if neighbor in visited:
+                continue
+            ny, nx = neighbor
+            maze[y][x] = 0
+            maze[ny][nx] = 2
+            visited.append(neighbor)
+            states.append([[x for x in row] for row in maze])
+            result = backtracking(maze, goal, neighbor, visited, states=states, parent=node)
+            if result is not None:
+                maze[ny][nx] = 0
+                return result
+        maze[y][x] = 2
+        return None
 
-    for neighbor in neighbors:
-        if neighbor in visited:
-            continue
-        ny, nx = neighbor
-        maze[y][x] = "."
-        maze[ny][nx] = "S"
-        visited.append(neighbor)
+    path = backtracking(maze, states=states)
+    for i in path:
+        x, y = i
+        current = [[x for x in row] for row in states[-1]]
+        current[x][y] = 4
+        states.append(current)
+    return states
+
+def BFS(maze):
+    
+    # get the info
+    goal = get_winning_position(maze)
+    current_position = get_current(maze)
+    frontier = [(current_position, None)]
+    father = None
+    visited = {current_position}
+    states = []
+
+    while frontier:
+        current_position, father = frontier.pop(0)
+
+        node = Node(parent=father, position=current_position)
+        values = get_neighbors(maze, current_position)
+        for i in values:
+            if i not in visited:
+                visited.add(i)
+                frontier.append((i, node))
+        states.append([[x for x in row] for row in maze])
         print_maze(maze)
-        if backtracking(maze, goal, neighbor, visited):
-            return True
-        maze[ny][nx] = "."
-    maze[y][x] = "S"
-    return False
+        if current_position == goal:
+            path = node.get_record()
+            print("finale")
+            break
+        i, j = current_position
+        x, y = get_current(maze)
+        maze[x][y] = 0
+        maze[i][j] = 2
+    for i in path:
+        x, y = i
+        temp = ([[x for x in row] for row in states[-1]])
+        temp[x][y] = 4
+        states.append(temp)
+    return states
+    
 
 
-backtracking(maze, get_winning_position(maze))
+
+    
+
+class Node:
+    def __init__(self, parent, position):
+        self.parent = parent
+        self.position = position
+        self.record = list([position])
+        
+    def __str__(self):
+        if self.parent is not None:
+            print(f"my parent is {self.parent.position}")
+        else:
+            print("I'm the root node")
+        return ""
+    
+    def get_record(self):
+        if self.parent is None:
+            return [self.position]
+        return self.parent.get_record() + [self.position]
+
+    
+
+
+def main():
+    value = BFS(maze)
+
+if __name__=="__main__":
+    main()
