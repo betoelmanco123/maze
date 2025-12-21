@@ -4,14 +4,11 @@ S..#
 ...E
 """
 
-
 maze = [
-[2, 0, 0],
-[0, 1, 1],
-[0, 0, 3],
+    [2, 0, 0],
+    [0, 1, 1],
+    [0, 0, 3],
 ]
-# Asegúrate de que todas las filas tengan 28 elementos y que haya 24 filas en total.
-
 
 
 def print_maze(maze):
@@ -21,13 +18,15 @@ def print_maze(maze):
         print()
     print("---------------------")
 
+
 def get_winning_position(maze):
 
     for row in range(len(maze)):
         for column in range(len(maze[0])):
             if maze[row][column] == 3:
                 return (row, column)
-            
+
+
 def get_current(maze):
     for row in range(len(maze)):
         for column in range(len(maze[0])):
@@ -43,15 +42,20 @@ def get_neighbors(maze, position) -> set:
 
     for dy in range(-1, 2):
         for dx in range(-1, 2):
-            if (dx == 0 and dy == 0)or (dx == dy):
+            if dx == dy:
+                continue
+            if dx == 0 and dy == 0:
                 continue
 
+            if dx != 0 and dy != 0:
+                continue
             ny = row + dy
             nx = column + dx
 
             if nx >= 0 and nx < x_size and ny >= 0 and ny < y_size:
                 if not maze[ny][nx] == 1:
                     neighbors.append((ny, nx))
+
     return neighbors
 
 
@@ -78,12 +82,13 @@ def get_best_neighbor(maze, position):
     return list(sorted_elements.keys())
 
 
-
-
 def algorithm(maze):
-    
+
     states = list()
-    def backtracking(maze, goal=None, current=None, visited=None, states=None, parent=None):
+
+    def backtracking(
+        maze, goal=None, current=None, visited=None, states=None, parent=None
+    ):
         if states is None:
             states = []
         if visited is None:
@@ -93,10 +98,10 @@ def algorithm(maze):
         if current is None:
             current = get_current(maze)
         y, x = current
-        
+
         if parent is None:
             node = Node(parent=None, position=current)
-        else: 
+        else:
             node = Node(parent=parent, position=current)
         if current == goal:
             print(node)
@@ -114,7 +119,9 @@ def algorithm(maze):
             maze[ny][nx] = 2
             visited.append(neighbor)
             states.append([[x for x in row] for row in maze])
-            result = backtracking(maze, goal, neighbor, visited, states=states, parent=node)
+            result = backtracking(
+                maze, goal, neighbor, visited, states=states, parent=node
+            )
             if result is not None:
                 maze[ny][nx] = 0
                 return result
@@ -129,11 +136,13 @@ def algorithm(maze):
         states.append(current)
     return states
 
+
 def BFS(maze):
-    
+
     # get the info
     goal = get_winning_position(maze)
     current_position = get_current(maze)
+    bx, by = current_position
     frontier = [(current_position, None)]
     father = None
     visited = {current_position}
@@ -149,50 +158,50 @@ def BFS(maze):
                 visited.add(i)
                 frontier.append((i, node))
         states.append([[x for x in row] for row in maze])
-        print_maze(maze)
+
+
         if current_position == goal:
             path = node.get_record()
-            print("finale")
+            states[-1][t][r] = 0
+            states[-1][bx][by] = 2
             break
-        i, j = current_position
+        t, r = current_position
         x, y = get_current(maze)
         maze[x][y] = 0
-        maze[i][j] = 2
-    for i in path:
-        x, y = i
-        temp = ([[x for x in row] for row in states[-1]])
+        maze[t][r] = 2
+    for k in path[1:-1]:
+        x, y = k
+        temp = [[x for x in row] for row in states[-1]]
         temp[x][y] = 4
         states.append(temp)
     return states
-    
 
-
-
-    
 
 class Node:
     def __init__(self, parent, position):
         self.parent = parent
         self.position = position
         self.record = list([position])
-        
+
     def __str__(self):
         if self.parent is not None:
             print(f"my parent is {self.parent.position}")
         else:
             print("I'm the root node")
         return ""
-    
+
     def get_record(self):
         if self.parent is None:
             return [self.position]
         return self.parent.get_record() + [self.position]
 
-    
 
-
+def clean_maze(maze):
+    maze = [[x if x != 4   else 0 for x in row]for row in maze]
+    return maze
 def main():
     value = BFS(maze)
 
-if __name__=="__main__":
+
+if __name__ == "__main__":
     main()
