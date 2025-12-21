@@ -176,6 +176,160 @@ def BFS(maze):
         states.append(temp)
     return states
 
+def DFS(maze):
+
+    # get the info
+    goal = get_winning_position(maze)
+    current_position = get_current(maze)
+    bx, by = current_position
+    frontier = [(current_position, None)]
+    father = None
+    visited = {current_position}
+    states = []
+
+    while frontier:
+        current_position, father = frontier.pop(-1)
+
+        node = Node(parent=father, position=current_position)
+        values = get_neighbors(maze, current_position)
+        for i in values:
+            if i not in visited:
+                visited.add(i)
+                frontier.append((i, node))
+        states.append([[x for x in row] for row in maze])
+
+
+        if current_position == goal:
+            path = node.get_record()
+            states[-1][t][r] = 0
+            states[-1][bx][by] = 2
+            break
+        t, r = current_position
+        x, y = get_current(maze)
+        maze[x][y] = 0
+        maze[t][r] = 2
+    for k in path[1:-1]:
+        x, y = k
+        temp = [[x for x in row] for row in states[-1]]
+        temp[x][y] = 4
+        states.append(temp)
+    return states
+
+def A_star(maze):
+
+    # get the info
+    goal = get_winning_position(maze)
+    current_position = get_current(maze)
+    bx, by = current_position
+    frontier = [(current_position, None)]
+    father = None
+    visited = {current_position}
+    states = []
+
+    while frontier:
+        choosen = get_less_cost_a_star(frontier, goal)
+        frontier.remove(choosen)
+        current_position, father = choosen
+
+        node = Node(parent=father, position=current_position)
+        values = get_neighbors(maze, current_position)
+        for i in values:
+            if i not in visited:
+                visited.add(i)
+                frontier.append((i, node))
+        states.append([[x for x in row] for row in maze])
+
+
+        if current_position == goal:
+            path = node.get_record()
+            states[-1][t][r] = 0
+            states[-1][bx][by] = 2
+            break
+        t, r = current_position
+        x, y = get_current(maze)
+        maze[x][y] = 0
+        maze[t][r] = 2
+    for k in path[1:-1]:
+        x, y = k
+        temp = [[x for x in row] for row in states[-1]]
+        temp[x][y] = 4
+        states.append(temp)
+    return states
+
+
+def dijka(maze):
+
+    # get the info
+    goal = get_winning_position(maze)
+    current_position = get_current(maze)
+    bx, by = current_position
+    frontier = [(current_position, None)]
+    father = None
+    visited = {current_position}
+    states = []
+
+    while frontier:
+        choosen = get_less_cost_dijk(frontier)
+        frontier.remove(choosen)
+        current_position, father = choosen
+
+        node = Node(parent=father, position=current_position)
+        values = get_neighbors(maze, current_position)
+        for i in values:
+            if i not in visited:
+                visited.add(i)
+                frontier.append((i, node))
+        states.append([[x for x in row] for row in maze])
+
+
+        if current_position == goal:
+            path = node.get_record()
+            states[-1][t][r] = 0
+            states[-1][bx][by] = 2
+            break
+        t, r = current_position
+        x, y = get_current(maze)
+        maze[x][y] = 0
+        maze[t][r] = 2
+    for k in path[1:-1]:
+        x, y = k
+        temp = [[x for x in row] for row in states[-1]]
+        temp[x][y] = 4
+        states.append(temp)
+    return states
+
+def get_less_cost_a_star(node_list, goal):
+    value = 1000
+    selected = None
+    x_goal, y_goal = goal
+    for i in node_list:
+        position, father = i
+        nx, ny = position
+        if father is None:
+            result = 0
+        else:
+            diff = abs(ny - y_goal) + abs(nx - x_goal)
+            result = len(father.get_record()) + diff
+        if result < value:
+            value = result
+            selected = i
+    return selected
+             
+def get_less_cost_dijk(node_list):
+    value = 1000
+    selected = None
+    for i in node_list:
+        position, father = i
+        nx, ny = position
+        if father is None:
+            result = 0
+        else:
+            result = len(father.get_record()) 
+        if result < value:
+            value = result
+            selected = i
+    return selected
+        
 
 class Node:
     def __init__(self, parent, position):
