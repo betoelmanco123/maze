@@ -1,7 +1,20 @@
 import pygame
 import os
+import time
 
-from maze import get_current, get_winning_position, algorithm, BFS, clean_maze, DFS, A_star, dijka
+from maze import (
+    get_current,
+    get_winning_position,
+    algorithm,
+    BFS,
+    clean_maze,
+    DFS,
+    A_star,
+    dijka,
+    create_maze,
+    create_maze_v2,
+    longest_path,
+)
 
 HEIGHT = 750
 WIDTH = 1200
@@ -23,7 +36,7 @@ BLUE_COLOR = (30, 30, 60)
 
 WHITE_COLOR = (255, 255, 255)
 
-#font 
+# font
 font = pygame.font.SysFont(None, 36)
 
 # state
@@ -32,8 +45,7 @@ states[0][10][6] = 2
 states[0][0][6] = 3
 
 
-avaiable_sizes = [4, 6, 8, 12, 16, 24, ]
-
+avaiable_sizes = [6, 8, 12, 16, 24, 48]
 
 
 goal = (0, 6)
@@ -95,8 +107,8 @@ buttons_storage = list()
 buttons_text = list()
 for k in range(2):
     for i in range(3):
-        
-        temp =  pygame.Rect(BOARD_SIZE - 10 + 105 * (i + 1), 500 + 105 * k, 100, 100)
+
+        temp = pygame.Rect(BOARD_SIZE - 10 + 105 * (i + 1), 500 + 105 * k, 100, 100)
         buttons_storage.append(temp)
         value = k * 3 + i
         number_text = f"{avaiable_sizes[value]}X{avaiable_sizes[value]}"
@@ -105,11 +117,45 @@ for k in range(2):
         buttons_text.append((temp_tex, text_temp))
 
 
-
 size = 12
 box_size = 5 * size
+move_delay = 120  # ms
+last_move = 0
 while running:
+    try:
+        x, y = get_current(states[0])
+    except:
+        pass
     box_size = BOARD_SIZE // size
+
+    now = pygame.time.get_ticks()
+    if now - last_move > move_delay:
+        # A → izquierda
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_a] or keys[pygame.K_LEFT]:
+            if 1 <= y and states[0][x][y - 1] != 1:
+                states[0][x][y] = 0
+                states[0][x][y - 1] = 2
+
+        # D → derecha
+        if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+            if y < len(states[0]) - 1 and states[0][x][y + 1] != 1:
+                states[0][x][y] = 0
+                states[0][x][y + 1] = 2
+
+        # S → abajo
+        if keys[pygame.K_s] or keys[pygame.K_DOWN]:
+            if x < len(states[0]) - 1 and states[0][x + 1][y] != 1:
+                states[0][x][y] = 0
+                states[0][x + 1][y] = 2
+
+        # W → arriba
+        if keys[pygame.K_w] or keys[pygame.K_UP]:
+            if 1 <= x and states[0][x - 1][y] != 1:
+                states[0][x][y] = 0
+                states[0][x - 1][y] = 2
+        # aquí va el bloque de movimiento
+        last_move = now
 
     for event in pygame.event.get():
 
@@ -175,18 +221,19 @@ while running:
             elif btn_play_dijk.collidepoint(pos):
                 states = [clean_maze(states[0])]
                 try:
-                    states = dijka(states[0])
+                    start = time.time()
+                    states = longest_path(states[0])
+                    end = time.time()
+                    print(f"started after {end - start} seconds")
                 except:
                     print("cant reproduce without end and start")
             elif btn_clear.collidepoint(pos):
                 states = [clean_maze(states[0])]
-            
+
             for i in range(6):
                 if buttons_storage[i].collidepoint(pos):
-                     size = avaiable_sizes[i]
-                     states = [[[0 for x in range(size)] for _ in range(size)]]
-            
-
+                    size = avaiable_sizes[i]
+                    states = [create_maze_v2(size)]
 
     # draw the background
     screen.fill((110, 0, 0))
@@ -221,7 +268,7 @@ while running:
                     box_size,
                 )
                 pygame.draw.rect(screen, (0, 255, 0), green_square)
-            if current_state[i][j] == 2:
+            elif current_state[i][j] == 2:
                 # blue square
                 green_square = pygame.Rect(
                     WIDTH * 0.02 + box_size * j,
@@ -230,7 +277,7 @@ while running:
                     box_size,
                 )
                 pygame.draw.rect(screen, (0, 0, 255), green_square)
-            if current_state[i][j] == 3:
+            elif current_state[i][j] == 3:
                 # blue square
                 green_square = pygame.Rect(
                     WIDTH * 0.02 + box_size * j,
@@ -239,7 +286,7 @@ while running:
                     box_size,
                 )
                 pygame.draw.rect(screen, (255, 0, 0), green_square)
-            if current_state[i][j] == 4:
+            elif current_state[i][j] == 4:
                 # blue square
                 green_square = pygame.Rect(
                     WIDTH * 0.02 + box_size * j,
@@ -261,7 +308,7 @@ while running:
     for i in range(6):
         pygame.draw.rect(screen, BLUE_COLOR, buttons_storage[i])
         screen.blit(buttons_text[i][0], buttons_text[i][1])
-        
+
     screen.blit(BFS_tex, text_BFS)
     screen.blit(DFS_tex, text_DFS)
     screen.blit(end_tex, text_end)
@@ -270,7 +317,6 @@ while running:
     screen.blit(clear_tex, text_clear)
     screen.blit(A_tex, text_A)
     screen.blit(dijk_tex, text_dijk)
-    # screen.blit(size_1_tex, text_size_1)
     if len(states) > 1:
         states.pop(0)
     clock.tick(60)
