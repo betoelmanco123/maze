@@ -1,8 +1,3 @@
-"""
-S..#
-..#.
-...E
-"""
 import random
 maze = [
     [2, 0, 0],
@@ -16,7 +11,7 @@ def print_maze(maze):
         for k in i:
             print(k, end=" ")
         print()
-    print("---------------------")
+
 
 
 def get_winning_position(maze):
@@ -244,7 +239,7 @@ def longest_path(maze):
         values = get_neighbors(maze, current_position)
         for i in values:
             if i not in visited:
-                visited = node.get_record()
+                visited = set(node.get_record())
                 frontier.append((i, node))
         if current_position == goal:
             paths.append(node)
@@ -455,6 +450,9 @@ def create_maze(maze):
 
 def clean_maze(maze):
     maze = [[x if x != 4   else 0 for x in row]for row in maze]
+    return maze
+def complete_clean_maze(maze):
+    maze = [[0 if x == 1 or x == 4  else x for x in row]for row in maze]
     return maze
 
 

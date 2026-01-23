@@ -5,15 +5,14 @@ import time
 from maze import (
     get_current,
     get_winning_position,
-    algorithm,
     BFS,
     clean_maze,
     DFS,
     A_star,
     dijka,
-    create_maze,
     create_maze_v2,
     longest_path,
+    complete_clean_maze,
 )
 
 HEIGHT = 750
@@ -31,6 +30,13 @@ pygame.display.set_caption("Maze")
 
 # blue color
 BLUE_COLOR = (30, 30, 60)
+BLUE_BTN_COLOR = (10, 30, 90)
+
+
+WALL_COLOR = (120, 120, 120)
+END_COLOR = (220, 60, 60)
+START_COLOR = (60, 180, 60)
+CLEAR_COLOR = (255, 140, 0)
 
 # white
 
@@ -45,7 +51,7 @@ states[0][10][6] = 2
 states[0][0][6] = 3
 
 
-avaiable_sizes = [6, 8, 12, 16, 24, 48]
+avaiable_sizes = [ 8, 16,24]
 
 
 goal = (0, 6)
@@ -60,66 +66,71 @@ wall = False
 start = False
 
 # wall btn
-btn_wall = pygame.Rect(BOARD_SIZE + 70, 100, 175, 75)
-wall_tex = font.render("WALL", True, WHITE_COLOR)
+btn_wall = pygame.Rect(BOARD_SIZE + 70, 25, 175, 75)
+wall_tex = font.render("Wall", True, WHITE_COLOR)
 text_wall = wall_tex.get_rect(center=btn_wall.center)
 
 # clear btn
-btn_clear = pygame.Rect(BOARD_SIZE + 250, 100, 175, 75)
-clear_tex = font.render("CLEAR", True, WHITE_COLOR)
+btn_clear = pygame.Rect(BOARD_SIZE + 250, 25, 175, 75)
+clear_tex = font.render("Clear", True, WHITE_COLOR)
 text_clear = clear_tex.get_rect(center=btn_clear.center)
 
 # start btn
-btn_start = pygame.Rect(BOARD_SIZE + 250, 200, 175, 75)
-start_tex = font.render("START", True, WHITE_COLOR)
+btn_start = pygame.Rect(BOARD_SIZE + 250, 125, 175, 75)
+start_tex = font.render("Start", True, WHITE_COLOR)
 text_start = start_tex.get_rect(center=btn_start.center)
 
 # end btn
-btn_end = pygame.Rect(BOARD_SIZE + 70, 200, 175, 75)
-end_tex = font.render("END", True, WHITE_COLOR)
+btn_end = pygame.Rect(BOARD_SIZE + 70, 125, 175, 75)
+end_tex = font.render("Goal", True, WHITE_COLOR)
 text_end = end_tex.get_rect(center=btn_end.center)
 
 # play btn BFS
-btn_play = pygame.Rect(BOARD_SIZE + 70, 400, 175, 75)
+btn_play = pygame.Rect(BOARD_SIZE + 70, 370, 175, 75)
 BFS_tex = font.render("BFS", True, WHITE_COLOR)
 text_BFS = BFS_tex.get_rect(center=btn_play.center)
 
 # play btn DFS
-btn_play_DFS = pygame.Rect(BOARD_SIZE + 250, 400, 175, 75)
+btn_play_DFS = pygame.Rect(BOARD_SIZE + 250, 370, 175, 75)
 DFS_tex = font.render("DFS", True, WHITE_COLOR)
 text_DFS = DFS_tex.get_rect(center=btn_play_DFS.center)
 
 # play btn A star
-btn_play_A = pygame.Rect(BOARD_SIZE + 250, 300, 175, 75)
-A_tex = font.render("A", True, WHITE_COLOR)
+btn_play_A = pygame.Rect(BOARD_SIZE + 250, 270, 175, 75)
+A_tex = font.render("A*", True, WHITE_COLOR)
 text_A = A_tex.get_rect(center=btn_play_A.center)
 
 
 # play btn dkj
-btn_play_dijk = pygame.Rect(BOARD_SIZE + 70, 300, 175, 75)
+btn_play_dijk = pygame.Rect(BOARD_SIZE + 70, 270, 175, 75)
 dijk_tex = font.render("Dijkstra", True, WHITE_COLOR)
 text_dijk = dijk_tex.get_rect(center=btn_play_dijk.center)
+
+# worst path
+btn_play_worst = pygame.Rect(BOARD_SIZE + 70, 470, 350, 75)
+worst_tex = font.render("Worst path", True, WHITE_COLOR)
+text_worst = worst_tex.get_rect(center=btn_play_worst.center)
 
 # btn_clear = pygame.Rect(BOARD_SIZE + 100, 500, 300, 200)
 
 # size buttons
 buttons_storage = list()
 buttons_text = list()
-for k in range(2):
-    for i in range(3):
 
-        temp = pygame.Rect(BOARD_SIZE - 10 + 105 * (i + 1), 500 + 105 * k, 100, 100)
-        buttons_storage.append(temp)
-        value = k * 3 + i
-        number_text = f"{avaiable_sizes[value]}X{avaiable_sizes[value]}"
-        temp_tex = font.render(number_text, True, (255, 255, 255))
-        text_temp = temp_tex.get_rect(center=temp.center)
-        buttons_text.append((temp_tex, text_temp))
+for i in range(3):
+
+    temp = pygame.Rect(BOARD_SIZE - 10 + 105 * (i + 1), 510 + 105 , 100, 100)
+    buttons_storage.append(temp)
+    value = i
+    number_text = f"{avaiable_sizes[value]}X{avaiable_sizes[value]}"
+    temp_tex = font.render(number_text, True, (255, 255, 255))
+    text_temp = temp_tex.get_rect(center=temp.center)
+    buttons_text.append((temp_tex, text_temp))
 
 
 size = 12
 box_size = 5 * size
-move_delay = 120  # ms
+move_delay = 80  # ms
 last_move = 0
 while running:
     try:
@@ -133,25 +144,25 @@ while running:
         # A → izquierda
         keys = pygame.key.get_pressed()
         if keys[pygame.K_a] or keys[pygame.K_LEFT]:
-            if 1 <= y and states[0][x][y - 1] != 1:
+            if 1 <= y and states[0][x][y - 1] != 1 and states[0][x][y - 1] != 3:
                 states[0][x][y] = 0
                 states[0][x][y - 1] = 2
 
         # D → derecha
-        if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
-            if y < len(states[0]) - 1 and states[0][x][y + 1] != 1:
+        elif keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+            if y < len(states[0]) - 1 and states[0][x][y + 1] != 1 and states[0][x][y + 1] != 3:
                 states[0][x][y] = 0
                 states[0][x][y + 1] = 2
 
         # S → abajo
-        if keys[pygame.K_s] or keys[pygame.K_DOWN]:
-            if x < len(states[0]) - 1 and states[0][x + 1][y] != 1:
+        elif keys[pygame.K_s] or keys[pygame.K_DOWN]:
+            if x < len(states[0]) - 1 and states[0][x + 1][y] != 1 and states[0][x + 1][y] != 3:
                 states[0][x][y] = 0
                 states[0][x + 1][y] = 2
 
         # W → arriba
-        if keys[pygame.K_w] or keys[pygame.K_UP]:
-            if 1 <= x and states[0][x - 1][y] != 1:
+        elif keys[pygame.K_w] or keys[pygame.K_UP]:
+            if 1 <= x and states[0][x - 1][y] != 1 and states[0][x - 1][y] != 3:
                 states[0][x][y] = 0
                 states[0][x - 1][y] = 2
         # aquí va el bloque de movimiento
@@ -187,7 +198,9 @@ while running:
                             states[0][d][f] = 0
                         states[0][c_x][c_y] = 3
                 elif event.button == 3:
-                    states[0][c_x][c_y] = 0
+                    chosed = states[0][c_x][c_y]
+                    if not chosed == 3 and not chosed == 2:
+                        states[0][c_x][c_y] = 0
             elif btn_wall.collidepoint(pos):
                 start = False
                 end = False
@@ -201,42 +214,57 @@ while running:
                 start = False
                 wall = False
             elif btn_play.collidepoint(pos):
-                states = [clean_maze(states[0])]
+                states = [clean_maze(states[-1])]
                 try:
-                    states = BFS(states[0])
+                    states = BFS(states[-1])
                 except:
                     print("cant reproduce without end and start")
+
+                
             elif btn_play_DFS.collidepoint(pos):
-                states = [clean_maze(states[0])]
+                states = [clean_maze(states[-1])]
                 try:
-                    states = DFS(states[0])
+                    states = DFS(states[-1])
                 except:
                     print("cant reproduce without end and start")
             elif btn_play_A.collidepoint(pos):
-                states = [clean_maze(states[0])]
+                states = [clean_maze(states[-1])]
                 try:
-                    states = A_star(states[0])
+                    states = A_star(states[-1])
                 except:
                     print("cant reproduce without end and start")
             elif btn_play_dijk.collidepoint(pos):
-                states = [clean_maze(states[0])]
+                states = [clean_maze(states[-1])]
                 try:
                     start = time.time()
-                    states = longest_path(states[0])
+                    states = dijka(states[-1])
+                    end = time.time()
+                    print(f"started after {end - start} seconds")
+                except:
+                    print("cant reproduce without end and start")
+            elif btn_play_worst.collidepoint(pos):
+                states = [clean_maze(states[-1])]
+
+                try:
+                    start = time.time()
+                    states = longest_path(states[-1])
                     end = time.time()
                     print(f"started after {end - start} seconds")
                 except:
                     print("cant reproduce without end and start")
             elif btn_clear.collidepoint(pos):
-                states = [clean_maze(states[0])]
+                states = [complete_clean_maze(states[0])]
 
-            for i in range(6):
+            for i in range(3):
                 if buttons_storage[i].collidepoint(pos):
                     size = avaiable_sizes[i]
+                    
                     states = [create_maze_v2(size)]
+                    states[0][1][size//2] = 3
+                    states[0][-2][size//2] = 2
 
     # draw the background
-    screen.fill((110, 0, 0))
+    screen.fill((120, 0, 0))
 
     # draw the board
     pygame.draw.rect(screen, BLUE_COLOR, board)
@@ -260,14 +288,14 @@ while running:
     for i in range(size):
         for j in range(size):
             if current_state[i][j] == 1:
-                # blue square
+                # green square
                 green_square = pygame.Rect(
                     WIDTH * 0.02 + box_size * j,
                     HEIGHT * 0.02 + box_size * i,
                     box_size,
                     box_size,
                 )
-                pygame.draw.rect(screen, (0, 255, 0), green_square)
+                pygame.draw.rect(screen, WALL_COLOR, green_square)
             elif current_state[i][j] == 2:
                 # blue square
                 green_square = pygame.Rect(
@@ -294,19 +322,24 @@ while running:
                     box_size,
                     box_size,
                 )
-                pygame.draw.rect(screen, (255, 255, 255), green_square)
+                pygame.draw.rect(screen, (255, 255, 0), green_square)
     # draw the btn
-    pygame.draw.rect(screen, BLUE_COLOR, btn_wall)
-    pygame.draw.rect(screen, BLUE_COLOR, btn_start)
-    pygame.draw.rect(screen, BLUE_COLOR, btn_end)
-    pygame.draw.rect(screen, BLUE_COLOR, btn_play)
-    pygame.draw.rect(screen, BLUE_COLOR, btn_play_DFS)
-    pygame.draw.rect(screen, BLUE_COLOR, btn_play_A)
-    pygame.draw.rect(screen, BLUE_COLOR, btn_clear)
-    pygame.draw.rect(screen, BLUE_COLOR, btn_play_dijk)
+    pygame.draw.rect(screen, WALL_COLOR, btn_wall)
+    pygame.draw.rect(screen, WALL_COLOR, btn_wall, 3)
+    pygame.draw.rect(screen, START_COLOR, btn_start)
+    pygame.draw.rect(screen, START_COLOR, btn_start, 3)
+    pygame.draw.rect(screen, END_COLOR, btn_end)
+    pygame.draw.rect(screen, END_COLOR, btn_end, 3)
+    pygame.draw.rect(screen, BLUE_BTN_COLOR, btn_play)
+    pygame.draw.rect(screen, BLUE_BTN_COLOR, btn_play_DFS)
+    pygame.draw.rect(screen, BLUE_BTN_COLOR, btn_play_A)
+    pygame.draw.rect(screen, CLEAR_COLOR, btn_clear)
+    pygame.draw.rect(screen, CLEAR_COLOR, btn_clear, 3)
+    pygame.draw.rect(screen, BLUE_BTN_COLOR, btn_play_dijk)
+    pygame.draw.rect(screen, BLUE_BTN_COLOR, btn_play_worst)
 
-    for i in range(6):
-        pygame.draw.rect(screen, BLUE_COLOR, buttons_storage[i])
+    for i in range(3):
+        pygame.draw.rect(screen, (111, 78, 55), buttons_storage[i])
         screen.blit(buttons_text[i][0], buttons_text[i][1])
 
     screen.blit(BFS_tex, text_BFS)
@@ -317,6 +350,7 @@ while running:
     screen.blit(clear_tex, text_clear)
     screen.blit(A_tex, text_A)
     screen.blit(dijk_tex, text_dijk)
+    screen.blit(worst_tex, text_worst)
     if len(states) > 1:
         states.pop(0)
     clock.tick(60)
