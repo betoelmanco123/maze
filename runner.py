@@ -339,7 +339,7 @@ while running:
     pygame.draw.rect(screen, BLUE_BTN_COLOR, btn_play_worst)
 
     for i in range(3):
-        pygame.draw.rect(screen, (111, 78, 55), buttons_storage[i])
+        pygame.draw.rect(screen, BLUE_BTN_COLOR, buttons_storage[i])
         screen.blit(buttons_text[i][0], buttons_text[i][1])
 
     screen.blit(BFS_tex, text_BFS)
